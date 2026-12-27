@@ -738,3 +738,24 @@ body.in-result .topbar h1 { font-size: 17px; font-weight: 800; color: var(--ink-
 .x-range .arw { font-size: .62em; color: var(--ink-3); font-weight: 700; }
 .x-range small { font-size: 14px; font-weight: 800; color: var(--accent); letter-spacing: 0; }
 .x-leave:has(.x-badge:empty) { display: none; }
+/* ================= 入力の画面を、下まで使う：すぐ調べるの4つと、これからの予定 ================= */
+#formView { display: flex; flex-direction: column; min-height: calc(100dvh - 78px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding-bottom: 16px; }
+#formView > * { flex: none; margin-bottom: 12px; }
+#formView > :last-child, #histSection[hidden] { margin-bottom: 0; }
+#formView > .q-tiles { flex: 1 0 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(96px, 1fr); gap: 10px; max-height: 340px; }
+.q-tile { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; column-gap: 12px; padding: 12px 14px; border: 0; border-radius: 24px; background: var(--card); box-shadow: var(--shadow); color: var(--ink, var(--text)); font: inherit; text-align: left; min-width: 0; transition: transform .15s; }
+.q-tile:active, .q-plan:active { transform: scale(.97); }
+.q-tile:disabled { opacity: .45; }
+.q-ic { grid-row: 1 / 3; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 21px; background: var(--accent-soft); color: var(--accent); }
+.q-ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.q-tile b { font-size: 15px; font-weight: 800; align-self: end; white-space: nowrap; }
+.q-tile small { font-size: 12px; font-weight: 600; color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; align-self: start; margin-top: 2px; }
+.q-h { margin: 4px 4px 8px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--sub); }
+.q-plan { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 8px; padding: 13px 16px; border: 0; color: inherit; font: inherit; text-align: left; transition: transform .15s; }
+.q-plan:last-child { margin-bottom: 0; }
+.q-when { flex: none; font-size: 15px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; white-space: pre; }
+.q-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.q-t b { font-size: 16px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-t small { font-size: 12px; font-weight: 600; color: var(--sub); }
+.q-go { color: var(--sub); font-weight: 800; }
+.settings .field input[type="text"] { width: 52%; min-width: 0; padding: 9px 12px; border: 0; border-radius: 12px; background: var(--field); color: inherit; font: inherit; font-size: 16px; text-align: right; }

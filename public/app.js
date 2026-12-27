@@ -388,7 +388,7 @@ const HIBI = (() => {
     root.classList.add('hibi-wait');
     link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'hibi.css?v=20';
+    link.href = 'hibi.css?v=21';
     link.id = 'hibiCss';
     document.head.append(link);
   }
@@ -1565,6 +1565,7 @@ function renderLists() {
     renderLists();
   });
   $('clearHistBtn').hidden = recent.length === 0;
+  renderQuick();
 
   // 入力候補：お気に入りと履歴に出てきた駅名
   const names = new Set();
@@ -1574,6 +1575,65 @@ function renderLists() {
   // 検索結果に出てきた駅名（「金山(愛知県)」など、そのまま検索に使える正式な名前）
   store.get('seenStations', []).forEach((n) => names.add(n));
   knownNames = [...names];
+}
+
+// ---------- すぐ調べる（家に帰る・終電・学校・逆向き・これからの予定） ----------
+// 家の駅とこれからの予定は、ひび手帳から # のうしろで受け取る（# のうしろはサーバーに送られない）
+const FROM_HIBI = (() => {
+  const m = /^#h=(.+)$/.exec(location.hash);
+  if (!m) return {};
+  window.history.replaceState(window.history.state, '', location.pathname + location.search);
+  try { return JSON.parse(decodeURIComponent(m[1])) || {}; } catch (e) { return {}; }
+})();
+const placeOf = (k) => String(store.get(k, '') || (k === 'home' && FROM_HIBI.home) || '').trim();
+
+function renderQuick() {
+  const last = recent.find((r) => r.from && r.from !== CURRENT_LOCATION);
+  const sub = {
+    home: placeOf('home') || '駅を登録する', last: placeOf('home') || '駅を登録する',
+    school: placeOf('school') || '駅を登録する', back: last ? `${last.to} → ${last.from}` : '前の検索の逆向き',
+  };
+  document.querySelectorAll('.q-tile').forEach((b) => {
+    b.querySelector('small').textContent = sub[b.dataset.q];
+    b.disabled = b.dataset.q === 'back' && !last;
+  });
+  $('histSection').hidden = !recent.length; // まだ何もないときは、空のカードを出さない
+  const box = $('planList');
+  box.textContent = '';
+  const plans = (Array.isArray(FROM_HIBI.plans) ? FROM_HIBI.plans : []).filter((p) => p && p.to && /^\d{4}-\d{2}-\d{2}$/.test(p.d) && /^\d{2}:\d{2}$/.test(p.t)).slice(0, 2);
+  plans.forEach((p) => {
+    const b = el('button', 'card q-plan');
+    b.type = 'button';
+    const t = el('span', 'q-t');
+    t.append(el('b', '', p.n || '予定'), el('small', '', `${p.to} に着く電車`));
+    b.append(el('span', 'q-when', p.l || p.t), t, el('span', 'q-go', '→'));
+    b.addEventListener('click', () => {
+      const [y, mo, d] = p.d.split('-').map(Number), [h, mi] = p.t.split(':').map(Number);
+      const from = p.from || placeOf('home');
+      fillForm({ from, to: p.to, via: '', type: 'arr', when: { y, mo, d, h, mi } });
+      if (from) search(); else useCurrentLocation().then((ok) => { if (ok) search(); });
+    });
+    box.append(b);
+  });
+  $('planSection').hidden = !plans.length;
+}
+
+async function quickGo(k) {
+  if (k === 'back') {
+    const r = recent.find((x) => x.from && x.from !== CURRENT_LOCATION);
+    if (!r) return;
+    fillRoute({ from: r.to, to: r.from, via: splitVia(r.via).reverse().join(VIA_SEP) });
+    setType('dep'); setNow(); search();
+    return;
+  }
+  const key = k === 'last' ? 'home' : k, to = placeOf(key);
+  if (!to) { $('settingsBtn').click(); setTimeout(() => $(key + 'In').focus(), 60); return; }
+  if (!(await useCurrentLocation())) return;
+  toEl.value = to;
+  setVias([]);
+  setType(k === 'last' ? 'last' : 'dep');
+  setNow();
+  search();
 }
 
 // ---------- 入力候補（駅・バス停） ----------
@@ -1760,7 +1820,7 @@ function renderNearby(here, coords) {
 async function useCurrentLocation() {
   if (!window.isSecureContext || !navigator.geolocation) {
     toast('このブラウザでは位置情報が使えません');
-    return;
+    return false;
   }
   const btn = $('locBtn');
   btn.disabled = true;
@@ -1778,10 +1838,11 @@ async function useCurrentLocation() {
     } else {
       toast('現在地を特定できませんでした。少し移動してもう一度お試しください');
     }
-    return;
+    return false;
   }
 
   const { latitude: lat, longitude: lng } = pos.coords;
+  let ok = true;
   const coords = { lat: lat.toFixed(6), lng: lng.toFixed(6) };
   try {
     const here = await lookupHere(lat, lng);
@@ -1797,12 +1858,14 @@ async function useCurrentLocation() {
     }
     renderNearby(here, fromCoords && fromCoords.label ? fromCoords : null);
   } catch (e) {
+    ok = false;
     fromEl.value = CURRENT_LOCATION;
     fromCoords = coords;
     $('nearbyRow').hidden = true;
     toast('住所・最寄り駅を取得できませんでした（地図アプリでは現在地から検索できます）');
   }
   btn.disabled = false;
+  return ok;
 }
 
 // ---------- 設定 ----------
@@ -1825,6 +1888,8 @@ function renderEngineButtons() {
 function loadSettingsForm() {
   Object.entries(SELECT_IDS).forEach(([k, id]) => { $(id).value = settings[k]; });
   Object.entries(OPT_IDS).forEach(([k, id]) => { $(id).checked = !!settings[k]; });
+  $('homeIn').value = placeOf('home');
+  $('schoolIn').value = placeOf('school');
   const base = location.origin + location.pathname;
   $('urlExample').textContent = `${base}?from=新宿&to=渋谷&go=1`;
 }
@@ -1833,6 +1898,7 @@ function saveSettingsForm() {
   Object.entries(SELECT_IDS).forEach(([k, id]) => { settings[k] = $(id).value; });
   Object.entries(OPT_IDS).forEach(([k, id]) => { settings[k] = $(id).checked; });
   store.set('settings', settings);
+  ['home', 'school'].forEach((k) => { const v = $(k + 'In').value.trim(); if (v !== placeOf(k)) store.set(k, v); });
   renderEngineButtons();
 }
 
@@ -2004,11 +2070,13 @@ function init() {
   $('settingsBtn').addEventListener('click', () => { loadSettingsForm(); settingsBefore = JSON.stringify(settings); dlg.showModal(); });
   // 結果を見ているときに設定（新幹線を使わない など）を変えたら、閉じたときに同じ条件で検索し直す
   dlg.addEventListener('close', () => {
+    renderQuick();
     if (settingsBefore && JSON.stringify(settings) !== settingsBefore && shownQuery && !$('resultView').hidden) {
       showResults(shownQuery, false); toast('設定を反映して、検索し直しました');
     }
     settingsBefore = '';
   });
+  document.querySelectorAll('.q-tile').forEach((b) => b.addEventListener('click', () => quickGo(b.dataset.q)));
   setupPullToRefresh();
   dlg.addEventListener('change', saveSettingsForm);
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });

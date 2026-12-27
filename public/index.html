@@ -31,7 +31,7 @@
         if (cfg.look === 'hikari') r.classList.add('hk');
         if (/^#[0-9a-f]{6}$/i.test(cfg.accent || '')) r.style.setProperty('--hibi-accent', cfg.accent);
         var l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = 'hibi.css?v=20'; l.id = 'hibiCss';
+        l.rel = 'stylesheet'; l.href = 'hibi.css?v=21'; l.id = 'hibiCss';
         l.onload = function () { r.setAttribute('data-hibi-css', 'ok'); };
         l.onerror = function () { r.setAttribute('data-hibi-css', 'ng'); };
         document.head.appendChild(l);
@@ -80,6 +80,18 @@
       <div class="alt-engines" id="altEngines"></div>
       <p class="hint" id="engineHint"></p>
     </form>
+
+    <section id="planSection" hidden>
+      <h2 class="q-h">これからの予定</h2>
+      <div id="planList"></div>
+    </section>
+
+    <section class="q-tiles" id="quick" aria-label="すぐ調べる">
+      <button type="button" class="q-tile" data-q="home"><span class="q-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5L12 5l8 6.500V19a1 1 0 0 1-1 1h-4.500v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg></span><b>家に帰る</b><small></small></button>
+      <button type="button" class="q-tile" data-q="last"><span class="q-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 14.500A8 8 0 1 1 10 4.700a6.300 6.300 0 0 0 9.500 9.800z"/></svg></span><b>終電で帰る</b><small></small></button>
+      <button type="button" class="q-tile" data-q="school"><span class="q-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500L12 5l9 4.500-9 4.500z"/><path d="M7 12v4.500c3 2.300 7 2.300 10 0V12"/></svg></span><b>学校へ行く</b><small></small></button>
+      <button type="button" class="q-tile" data-q="back"><span class="q-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6L4 10l4 4"/><path d="M4 10h10a5 5 0 0 1 0 10h-3"/></svg></span><b>帰りを調べる</b><small></small></button>
+    </section>
 
     <section class="card" id="favSection">
       <div class="section-head">
@@ -132,6 +144,9 @@
           <option value="yahoo">Yahoo サイト</option>
         </select>
       </label>
+
+      <label class="field"><span>家の最寄り駅</span><input id="homeIn" type="text" placeholder="例：名古屋" autocomplete="off"></label>
+      <label class="field"><span>学校の最寄り駅</span><input id="schoolIn" type="text" placeholder="例：栄" autocomplete="off"></label>
 
       <fieldset>
         <legend>検索条件（Yahoo）</legend>
