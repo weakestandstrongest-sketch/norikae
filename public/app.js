@@ -370,6 +370,7 @@ const HIBI = (() => {
     cfg = {
       parent: /^https:\/\/[a-z0-9-]+\.github\.io$/i.test(parent) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(parent) ? parent : '',
       theme: p.get('theme') === 'dark' ? 'dark' : 'light',
+      look: p.get('look') === 'hikari' ? 'hikari' : '', // 「光」の見た目：うしろの空はひび手帳が描く
       accent: /^#[0-9a-f]{6}$/i.test(p.get('accent') || '') ? p.get('accent') : '',
       date: /^\d{4}-\d{2}-\d{2}$/.test(p.get('date') || '') ? p.get('date') : '',
       time: /^\d{1,2}:\d{2}$/.test(p.get('time') || '') ? p.get('time').padStart(5, '0') : '',
@@ -380,13 +381,14 @@ const HIBI = (() => {
   const root = document.documentElement;
   root.classList.add('hibi');
   if (cfg.theme === 'dark') root.classList.add('dark');
+  if (cfg.look === 'hikari') root.classList.add('hk');
   if (cfg.accent) root.style.setProperty('--hibi-accent', cfg.accent);
   let link = document.getElementById('hibiCss'); // index.html の先頭で読み込み済みのはず
   if (!link) {
     root.classList.add('hibi-wait');
     link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'hibi.css?v=19';
+    link.href = 'hibi.css?v=20';
     link.id = 'hibiCss';
     document.head.append(link);
   }

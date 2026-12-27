@@ -22,15 +22,16 @@
       try {
         if (window.parent === window) return;
         var p = new URLSearchParams(location.search), cfg = null;
-        if (p.get('embed') === 'hibi') cfg = { theme: p.get('theme'), accent: p.get('accent') };
+        if (p.get('embed') === 'hibi') cfg = { theme: p.get('theme'), accent: p.get('accent'), look: p.get('look') };
         else cfg = JSON.parse(sessionStorage.getItem('norikae:hibi') || 'null');
         if (!cfg) return;
         var r = document.documentElement;
         r.classList.add('hibi', 'hibi-wait');
         if (cfg.theme === 'dark') r.classList.add('dark');
+        if (cfg.look === 'hikari') r.classList.add('hk');
         if (/^#[0-9a-f]{6}$/i.test(cfg.accent || '')) r.style.setProperty('--hibi-accent', cfg.accent);
         var l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = 'hibi.css?v=19'; l.id = 'hibiCss';
+        l.rel = 'stylesheet'; l.href = 'hibi.css?v=20'; l.id = 'hibiCss';
         l.onload = function () { r.setAttribute('data-hibi-css', 'ok'); };
         l.onerror = function () { r.setAttribute('data-hibi-css', 'ng'); };
         document.head.appendChild(l);
