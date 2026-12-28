@@ -1,10 +1,10 @@
 // オフラインでも画面を開けるよう、アプリ本体だけをキャッシュする
-const CACHE = 'norikae-v31';
+const CACHE = 'norikae-v32';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
-  './hibi.css?v=21',
+  './hibi.css?v=22',
   './app.js',
   './timeshift.js',
   './manifest.webmanifest',

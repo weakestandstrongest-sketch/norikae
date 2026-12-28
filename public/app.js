@@ -388,7 +388,7 @@ const HIBI = (() => {
     root.classList.add('hibi-wait');
     link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = 'hibi.css?v=21';
+    link.href = 'hibi.css?v=22';
     link.id = 'hibiCss';
     document.head.append(link);
   }

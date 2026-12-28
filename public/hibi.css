@@ -27,8 +27,9 @@ html.hibi body {
   font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Zen Maru Gothic", sans-serif;
   padding-top: 0;
 }
-html.hibi .topbar { padding: 6px 16px 2px; }
-html.hibi .topbar h1 { font-size: 22px; font-weight: 700; }
+html.hibi .in-result .topbar { padding: 6px 16px 2px; }
+html.hibi .in-result .topbar h1 { font-size: 22px; font-weight: 700; }
+html.hibi body:not(.in-result) .topbar { padding-top: 8px; }
 html.hibi .icon-btn { color: var(--text); }
 html.hibi .card { border-radius: 22px; box-shadow: var(--shadow); padding: 16px 16px 18px; }
 html.hibi .station-row input, html.hibi .time-row input { border-radius: 14px; }
