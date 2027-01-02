@@ -8,9 +8,9 @@
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "node-html-parser": "9.0.4"
+    "node-html-parser": "9.1.0"
   },
   "devDependencies": {
-    "wrangler": "4.140.0"
+    "wrangler": "4.177.0"
   }
 }

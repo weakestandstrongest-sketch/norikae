@@ -214,7 +214,8 @@ async function handleTrain(request, env, ctx) {
 
 // ひび手帳（GitHub Pages）から経路検索・時刻表の API を直接呼べるようにする（出発時刻のお知らせ・別の電車用）
 // capacitor://localhost = ひび手帳の iOS アプリ版（Capacitor）
-const HIBI_ORIGIN = /^https:\/\/[a-z0-9-]+\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^capacitor:\/\/localhost$/i;
+// github.io はほかの人も使う場所なので、ひび手帳の住所だけに決めておく
+const HIBI_ORIGIN = /^https:\/\/weakestandstrongest-sketch\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^capacitor:\/\/localhost$/;
 function withCors(response, origin) {
   const res = new Response(response.body, response);
   // 許可しない呼び出し元への応答がキャッシュされて、ひび手帳に渡ってしまわないように常に Vary を付ける
@@ -222,24 +223,32 @@ function withCors(response, origin) {
   if (origin && HIBI_ORIGIN.test(origin)) res.headers.set('access-control-allow-origin', origin);
   return res;
 }
+// どの応答にも付ける：種類のすり替えを防ぐ・住所をよそへ渡さない
+function guard(res) {
+  const out = new Response(res.body, res);
+  out.headers.set('x-content-type-options', 'nosniff');
+  if (!out.headers.has('referrer-policy')) out.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  return out;
+}
 
 export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    if (url.pathname === '/api/search') return withCors(await handleSearch(request, env, ctx), request.headers.get('origin'));
-    if (url.pathname === '/api/suggest') return handleSuggest(request, env, ctx);
-    if (url.pathname === '/api/nearest') return handleNearest(request);
-    // ひび手帳の「別の電車」も、前後のダイヤと同じく駅の時刻表から電車を出す
-    if (url.pathname === '/api/timetable') return withCors(await handleTimetable(request, env, ctx), request.headers.get('origin'));
-    if (url.pathname === '/api/train') return withCors(await handleTrain(request, env, ctx), request.headers.get('origin'));
-    if (url.pathname === '/api/road') return withCors(await handleRoad(request), request.headers.get('origin'));
-    if (url.pathname === '/api/station') return withCors(await handleStation(request), request.headers.get('origin'));
-    if (url.pathname === '/api/health') return json({ ok: true });
-    // ひび手帳の「Googleドライブに自動保存」のログイン
-    if (url.pathname.startsWith('/hibi-auth/')) return handleHibiAuth(request, env);
-    // ひび手帳の通知（時刻だけを預かって、その時刻に Push を送る）
-    if (url.pathname.startsWith('/hibi-push/')) return handleHibiPush(request, env);
-    // それ以外は public/ の静的ファイル
-    return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
-  },
+  async fetch(request, env, ctx) { return guard(await route(request, env, ctx)); },
 };
+async function route(request, env, ctx) {
+  const url = new URL(request.url);
+  if (url.pathname === '/api/search') return withCors(await handleSearch(request, env, ctx), request.headers.get('origin'));
+  if (url.pathname === '/api/suggest') return handleSuggest(request, env, ctx);
+  if (url.pathname === '/api/nearest') return handleNearest(request);
+  // ひび手帳の「別の電車」も、前後のダイヤと同じく駅の時刻表から電車を出す
+  if (url.pathname === '/api/timetable') return withCors(await handleTimetable(request, env, ctx), request.headers.get('origin'));
+  if (url.pathname === '/api/train') return withCors(await handleTrain(request, env, ctx), request.headers.get('origin'));
+  if (url.pathname === '/api/road') return withCors(await handleRoad(request), request.headers.get('origin'));
+  if (url.pathname === '/api/station') return withCors(await handleStation(request), request.headers.get('origin'));
+  if (url.pathname === '/api/health') return json({ ok: true });
+  // ひび手帳の「Googleドライブに自動保存」のログイン
+  if (url.pathname.startsWith('/hibi-auth/')) return handleHibiAuth(request, env);
+  // ひび手帳の通知（時刻だけを預かって、その時刻に Push を送る）
+  if (url.pathname.startsWith('/hibi-push/')) return handleHibiPush(request, env);
+  // それ以外は public/ の静的ファイル
+  return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not found', { status: 404 });
+}

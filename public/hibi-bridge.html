@@ -8,7 +8,7 @@
 <script>
 (() => {
   // 渡す相手はひび手帳だけ（ほかのサイトから読まれないように、アドレスを決めておく）
-  const HIBI = /^https:\/\/weakestandstrongest-sketch\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+  const HIBI = /^https:\/\/weakestandstrongest-sketch\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^capacitor:\/\/localhost$/;
   const mine = (k) => k.startsWith('norikae:');
   const read = () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && mine(k)) o[k] = localStorage.getItem(k); } return o; };
   addEventListener('message', (e) => {

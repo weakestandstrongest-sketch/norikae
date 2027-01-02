@@ -94,3 +94,33 @@ test('iOS アプリ版：アプリ専用の住所に戻し、capacitor://localho
   }
   assert.equal((await call('/hibi-auth/token', { method: 'POST', headers: { origin: 'capacitor://evil' }, body: JSON.stringify({ rt: p.rt }) })).status, 403);
 });
+
+test('合言葉つき：鍵は住所に載せず、合言葉を知っているひび手帳だけが引き換えられる', async () => {
+  const APP = 'jp.weakestandstrongest.hibi://auth/', v = 'v'.repeat(43);
+  const c = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v))).toString('base64url');
+  assert.equal((await call('/hibi-auth/start?ret=' + encodeURIComponent(APP) + '&s=a&c=short')).status, 400);
+  const r1 = await call('/hibi-auth/start?ret=' + encodeURIComponent(APP) + '&s=a&c=' + c);
+  const r2 = await call('/hibi-auth/cb?code=C&state=' + new URL(r1.headers.get('location')).searchParams.get('state'));
+  const loc = r2.headers.get('location'), h = new URLSearchParams(loc.slice(loc.indexOf('#') + 1));
+  assert.ok(!h.has('gauth') && h.get('gcode')); assert.equal(h.get('s'), 'a');
+  const claim = (b, origin = 'capacitor://localhost') => call('/hibi-auth/claim', { method: 'POST', headers: { origin }, body: JSON.stringify(b) });
+  const ok = await claim({ code: h.get('gcode'), v });
+  assert.equal(ok.status, 200); assert.equal((await ok.json()).email, 'me@example.com');
+  assert.equal((await claim({ code: h.get('gcode'), v: 'w'.repeat(43) })).status, 400, 'wrong word');
+  assert.equal((await claim({ code: h.get('gcode') })).status, 400);
+  assert.equal((await claim({ code: 'x', v })).status, 400);
+  assert.equal((await claim({ code: h.get('gcode'), v }, 'https://evil.github.io')).status, 403);
+  // 引き換え券は、長い鍵の代わりには使えない
+  assert.equal((await call('/hibi-auth/token', { method: 'POST', headers: { origin: HIBI }, body: JSON.stringify({ rt: h.get('gcode') }) })).status, 401);
+  const now = Date.now; Date.now = () => now() + 3 * 60000;
+  try { assert.equal((await claim({ code: h.get('gcode'), v })).status, 400, 'expired'); } finally { Date.now = now; }
+});
+
+test('公開している窓口は、localhost と capacitor:// へログインの結果を返さない', async () => {
+  for (const bad of ['http://localhost:3000/', 'http://127.0.0.1/', 'capacitor://localhost/', 'https://a@weakestandstrongest-sketch.github.io/day/']) assert.equal((await call('/hibi-auth/start?ret=' + encodeURIComponent(bad))).status, 400, bad);
+  assert.equal((await call('/hibi-auth/token', { method: 'POST', headers: { origin: 'http://localhost:3000' }, body: '{}' })).status, 403);
+});
+
+test('大きすぎる中身は受け取らない', async () => {
+  assert.equal((await call('/hibi-auth/token', { method: 'POST', headers: { origin: HIBI }, body: JSON.stringify({ rt: 'a'.repeat(40000) }) })).status, 401);
+});

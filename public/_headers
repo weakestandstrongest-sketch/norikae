@@ -1,0 +1,4 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: script-src 'self' 'sha256-OAeQe9BTdqtS5566jb5S2WVLoyTKkSqhti5mJCOCQ18=' 'sha256-uoGDwc7rvWFmJjhMZWETWFTU1DIOiNZrNHmfi8b0K1s='; object-src 'none'; base-uri 'none'

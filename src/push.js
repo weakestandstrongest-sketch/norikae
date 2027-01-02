@@ -112,7 +112,7 @@ export async function handleHibiPush(request, env) {
   }
   if (request.method !== 'POST' || (path !== '/sub' && path !== '/del')) return out({ error: 'not found' }, 404);
   let o;
-  try { o = await request.json(); } catch (e) { return out({ error: 'bad json' }, 400); }
+  try { const s = await request.text(); if (s.length > 65536) throw new Error('big'); o = JSON.parse(s); } catch (e) { return out({ error: 'bad json' }, 400); }
   const endpoint = o && o.endpoint;
   if (!endpointOk(endpoint, env)) return out({ error: '通知の宛先が正しくありません' }, 400);
   const stub = env.HIBI_PUSH.get(await subId(env, endpoint));

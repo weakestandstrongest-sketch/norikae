@@ -7,7 +7,8 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
-  "observability": { "enabled": true },
+  // 呼び出しごとの記録（住所に、検索した駅や現在地が入る）は残さない。エラーの記録だけ
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   // ひび手帳の通知の中継（src/push.js）。宛先ごとに時刻の一覧を持ってアラームで Push を送る
   "durable_objects": { "bindings": [{ "name": "HIBI_PUSH", "class_name": "HibiPush" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["HibiPush"] }]

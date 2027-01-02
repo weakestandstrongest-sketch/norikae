@@ -16,8 +16,8 @@ const search = (origin) => worker.fetch(
 );
 
 test('ひび手帳（github.io）からの検索には CORS ヘッダーを付ける', async () => {
-  const res = await search('https://someone.github.io');
-  assert.equal(res.headers.get('access-control-allow-origin'), 'https://someone.github.io');
+  const res = await search('https://weakestandstrongest-sketch.github.io');
+  assert.equal(res.headers.get('access-control-allow-origin'), 'https://weakestandstrongest-sketch.github.io');
   const body = await res.json();
   assert.ok(Array.isArray(body.routes));
 });
@@ -37,4 +37,10 @@ test('ひび手帳の iOS アプリ版（capacitor://localhost）からの検索
   const res = await search('capacitor://localhost');
   assert.equal(res.headers.get('access-control-allow-origin'), 'capacitor://localhost');
   assert.equal((await search('capacitor://evil')).headers.get('access-control-allow-origin'), null);
+});
+
+test('ほかの人の github.io からは呼べない', async () => {
+  const res = await search('https://someone-else.github.io');
+  assert.equal(res.headers.get('access-control-allow-origin'), null);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
 });
